@@ -207,7 +207,7 @@ export function landingHtml(): string {
         <img src="${ICON_HREF}" alt="" width="24" height="24">
         <span>MongoDB MCP</span>
       </a>
-      <a class="nav-link" href="https://nyuchi.com">nyuchi.com →</a>
+      <a class="nav-link" href="https://www.nyuchi.com">nyuchi.com →</a>
     </div>
   </header>
   <main>
@@ -406,7 +406,7 @@ args = ["-y", "mcp-remote", "https://mongodb.nyuchi.dev/mcp"]</code></pre>
   </main>
   <footer class="site">
     <div class="container row">
-      <span>Part of the <a href="https://nyuchi.com">Nyuchi</a> ecosystem.</span>
+      <span>Part of the <a href="https://www.nyuchi.com">Nyuchi</a> ecosystem.</span>
       <a href="https://github.com/nyuchi/mongodb-mcp">Source · MIT</a>
     </div>
   </footer>
