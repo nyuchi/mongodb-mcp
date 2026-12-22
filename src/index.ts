@@ -4,6 +4,7 @@ import { createMcpHandler } from "agents/mcp/server";
 import type { MongoClient } from "mongodb";
 import { AuthkitHandler } from "./authkit-handler";
 import { buildClient } from "./mongo";
+import { hasMongoUri, mongoUri, type MongoUriEnv } from "./mongo-uri";
 import { registerMongoTools } from "./tools";
 
 // The worker is stateless: each /mcp request builds a fresh McpServer, so there
@@ -14,9 +15,9 @@ import { registerMongoTools } from "./tools";
 // on failure so one bad connect does not poison the isolate for its lifetime.
 let clientPromise: Promise<MongoClient> | undefined;
 
-function getClient(uri: string): Promise<MongoClient> {
+function getClient(env: MongoUriEnv): Promise<MongoClient> {
   clientPromise ??= (async () => {
-    const client = buildClient(uri);
+    const client = buildClient(await mongoUri(env));
     await client.connect();
     return client;
   })().catch((e: unknown) => {
@@ -30,7 +31,7 @@ function getClient(uri: string): Promise<MongoClient> {
 // request its own McpServer, which is what makes the endpoint stateless.
 let handler: ReturnType<typeof createMcpHandler> | undefined;
 
-function getHandler(uri: string) {
+function getHandler(env: MongoUriEnv) {
   handler ??= createMcpHandler(
     () => {
       const server = new McpServer({
@@ -44,7 +45,7 @@ function getHandler(uri: string) {
           { src: "https://mongodb.nyuchi.dev/icon.svg", mimeType: "image/svg+xml", sizes: ["any"] },
         ],
       });
-      registerMongoTools(server, () => getClient(uri));
+      registerMongoTools(server, () => getClient(env));
       return server;
     },
     { route: "/mcp" },
@@ -54,13 +55,12 @@ function getHandler(uri: string) {
 
 const mcpApiHandler = {
   fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const uri = env.MONGODB_URI;
-    if (!uri) {
+    if (!hasMongoUri(env)) {
       return Promise.resolve(
-        new Response("MONGODB_URI is not configured on the worker.", { status: 500 }),
+        new Response("No MongoDB connection string is configured on the worker.", { status: 500 }),
       );
     }
-    return getHandler(uri)(request, env, ctx);
+    return getHandler(env)(request, env, ctx);
   },
 };
 

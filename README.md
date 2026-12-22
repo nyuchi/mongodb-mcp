@@ -316,9 +316,15 @@ npx wrangler secret put COOKIE_ENCRYPTION_KEY   # any long random string
 `COOKIE_ENCRYPTION_KEY` encrypts the client-approval cookie; the worker holds
 no WorkOS secret (the Connect flow is a public PKCE client).
 
+The connection string can also come from a
+[Secrets Store](https://developers.cloudflare.com/secrets-store/) secret bound as
+`MUKOKO_MONGODB_RW_URI` (`secrets_store_secrets` in `wrangler.jsonc`). When it is
+bound it is used first, and `MONGODB_URI` is the fallback. To run your own copy,
+point the binding at your own store or remove it.
+
 ### 4. MongoDB user role requirements
 
-The user encoded in `MONGODB_URI` must have the privileges for whichever tools
+The user in the connection string must have the privileges for whichever tools
 you intend to call — the MCP can only do what that user is authorised to do.
 Grant the smallest role that covers your usage:
 
