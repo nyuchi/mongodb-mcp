@@ -24,6 +24,15 @@
       "id": "5444b8773bc14eb78738c74f1d3c28ea",
     },
   ],
+  // The shared MongoDB connection string, from the account's Secrets Store. The
+  // Worker's own MONGODB_URI secret is only the fallback (src/mongo-uri.ts).
+  "secrets_store_secrets": [
+    {
+      "binding": "MUKOKO_MONGODB_RW_URI",
+      "store_id": "56f84bfa8a564c54a95dbf4f4b4281b4",
+      "secret_name": "MUKOKO_MONGODB_RW_URI",
+    },
+  ],
   // Preview URLs are on for versions uploaded by hand; an upload is not a
   // deployment. Production stays on the route below.
   "preview_urls": true,

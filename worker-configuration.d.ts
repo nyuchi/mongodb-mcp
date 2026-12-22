@@ -25,6 +25,10 @@ interface Env {
   WORKOS_REQUIRED_PERMISSION?: string;
 
   // --- MongoDB ---
-  // Shared MongoDB connection string. Set with `wrangler secret put MONGODB_URI`.
-  MONGODB_URI: string;
+  // Shared connection string: a Secrets Store binding, read with `get()`
+  // (src/mongo-uri.ts).
+  MUKOKO_MONGODB_RW_URI?: SecretsStoreSecret;
+  // Fallback for the binding above; `wrangler dev` reads it from .dev.vars.
+  // Set with `wrangler secret put MONGODB_URI`.
+  MONGODB_URI?: string;
 }
